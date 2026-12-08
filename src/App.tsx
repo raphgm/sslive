@@ -8,6 +8,7 @@ import {
 import { motion } from "motion/react";
 
 import { auth, googleProvider, signInWithPopup } from "./firebase";
+import { hasPaidSkillSchAccess } from "./lib/skillschSync";
 import TeacherDashboard from "./components/TeacherDashboard";
 import StudentScreen from "./components/StudentScreen";
 import PracticeView from "./components/PracticeView";
@@ -93,6 +94,14 @@ export default function App() {
 
   // Role routing: "landing" | "teacher" | "student" | "login"
   const [portalMode, setPortalMode] = useState<"landing" | "teacher" | "student" | "login" | "practice" | "quick-quiz" | "generating-quiz">("landing");
+  const [paidAccess, setPaidAccess] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!currentUser) { setPaidAccess(null); return; }
+    let live = true;
+    setPaidAccess(null);
+    hasPaidSkillSchAccess(currentUser.uid).then(ok => { if (live) setPaidAccess(ok); });
+    return () => { live = false; };
+  }, [currentUser?.uid]);
   const [quickQuizPayload, setQuickQuizPayload] = useState<QuickQuizPayload | null>(null);
   const [generatingError, setGeneratingError] = useState<string>("");
   const [generatingMeta, setGeneratingMeta] = useState<{ topic: string; course?: string } | null>(null);
@@ -690,6 +699,21 @@ export default function App() {
 
   // Route to teacher dashboard once validated with Google Account auth
   if (portalMode === "teacher" && currentUser) {
+    if (paidAccess === null) {
+      return <div className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-300">Checking your SKILL.SCH plan…</div>;
+    }
+    if (!paidAccess) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-slate-950 p-6">
+          <div className="max-w-md w-full rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center">
+            <h1 className="text-2xl font-bold text-white mb-3">SSLive hosting is for paid members</h1>
+            <p className="text-slate-400 mb-6">Signed in as {currentUser.email}. Creating and hosting live sessions needs a SKILL.SCH Pro plan or a paid course. Students can still join any room with a code, free.</p>
+            <a href="https://skill-sch.com/pricing" className="block w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 mb-3">See plans</a>
+            <button onClick={async () => { await auth.signOut(); setPortalMode("landing"); }} className="w-full rounded-xl border border-slate-700 text-slate-300 py-3">Sign out</button>
+          </div>
+        </div>
+      );
+    }
     return (
       <TeacherDashboard 
         teacherUid={currentUser.uid} 

@@ -89,3 +89,19 @@ export async function creditSkillSchXp(record: QuizActivityRecord): Promise<{ ok
     return { ok: false, error: err?.message || String(err) };
   }
 }
+
+// Paid-access check for the educator side of SSLive. Mirrors skill.sch:
+// staff (admin/instructor) or a pro/enterprise subscription. Students joining a
+// room by code and quizzes launched from skill.sch lessons don't go through this.
+export async function hasPaidSkillSchAccess(uid: string): Promise<boolean> {
+  try {
+    const { getDoc } = await import("firebase/firestore");
+    const snap = await getDoc(doc(getDefaultDb(), "users", uid));
+    if (!snap.exists()) return false;
+    const u = snap.data() as { role?: string; subscriptionStatus?: string };
+    return u.role === "admin" || u.role === "instructor" ||
+      u.subscriptionStatus === "pro" || u.subscriptionStatus === "enterprise";
+  } catch {
+    return false;
+  }
+}
