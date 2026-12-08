@@ -1,25 +1,16 @@
-// Client-side Groq Llama caller for SSLive.
-//
-// Why client-side? SSLive is deployed to Azure Static Web Apps which does NOT run
-// the Express server.ts file — only /api/* Azure Functions. So any fetch to
-// /api/quizzes/generate 404s in production. By calling Groq directly from the
-// browser with the public Groq key, the AI features Just Work without a backend.
-//
-// Configure via .env:  VITE_GROQ_API_KEY=gsk_...
+// SSLive's AI calls go through the SKILL.SCH aiChat Cloud Function (same Firebase project). The Groq key lives
+// only in Secret Manager on the server, so it never reaches the browser; aiChat also picks a working model when
+// one hits its daily limit. Teachers must be signed in, which they are to create quizzes.
+import { getApp } from "firebase/app";
+import { getFunctions, httpsCallable } from "firebase/functions";
+import { auth } from "../firebase";
 
-const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
-const FAST_MODEL = "llama-3.1-8b-instant";
-const SMART_MODEL = "llama-3.3-70b-versatile";
+// Models aiChat allows (functions/src/index.ts in webupgrade). Groq retired the old Llama 3 models.
+const FAST_MODEL = "openai/gpt-oss-20b";
+const SMART_MODEL = "openai/gpt-oss-120b";
 
-const getKey = (): string => {
-  const k =
-    (import.meta as any).env?.VITE_GROQ_API_KEY ||
-    (import.meta as any).env?.VITE_API_KEY ||
-    "";
-  return String(k || "").trim();
-};
-
-export const isGroqConfigured = (): boolean => !!getKey();
+// Kept for the existing callers: the AI is available whenever someone is signed in.
+export const isGroqConfigured = (): boolean => true;
 
 interface GroqOpts {
   model?: string;
@@ -29,59 +20,39 @@ interface GroqOpts {
   temperature?: number;
 }
 
-async function groqChat(userPrompt: string, opts: GroqOpts = {}): Promise<string> {
-  const key = getKey();
-  if (!key) {
-    throw new Error(
-      "AI is not configured. Set VITE_GROQ_API_KEY in your environment (get a free key at https://console.groq.com).",
-    );
-  }
+type AiChatIn = { messages: { role: string; content: string }[]; model?: string; temperature?: number; maxTokens?: number; jsonMode?: boolean };
+let call: ((d: AiChatIn) => Promise<{ data: { content: string } }>) | null = null;
 
-  const body = {
+async function groqChat(userPrompt: string, opts: GroqOpts = {}): Promise<string> {
+  if (!auth.currentUser) throw new Error("Sign in to use the AI quiz builder.");
+  call ||= httpsCallable<AiChatIn, { content: string }>(getFunctions(getApp(), "us-central1"), "aiChat", { timeout: 70000 }) as any;
+  const payload: AiChatIn = {
     model: opts.model || FAST_MODEL,
     messages: [
       ...(opts.systemPrompt ? [{ role: "system", content: opts.systemPrompt }] : []),
       { role: "user", content: userPrompt },
     ],
     temperature: opts.temperature ?? 0.7,
-    ...(opts.jsonMode ? { response_format: { type: "json_object" } } : {}),
+    maxTokens: 4096,
+    jsonMode: !!opts.jsonMode,
   };
-
-  let attempt = 0;
-  const maxAttempts = (opts.retries ?? 2) + 1;
   let lastErr: unknown = null;
-  while (attempt < maxAttempts) {
-    attempt++;
+  const maxAttempts = (opts.retries ?? 1) + 1;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
-      const resp = await fetch(GROQ_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${key}`,
-        },
-        body: JSON.stringify(body),
-      });
-      if (!resp.ok) {
-        const errText = await resp.text().catch(() => "");
-        let msg = errText;
-        try {
-          const parsed = JSON.parse(errText);
-          msg = parsed?.error?.message || parsed?.message || errText;
-        } catch {}
-        throw new Error(msg || `Groq HTTP ${resp.status}`);
-      }
-      const data = await resp.json();
-      const content = data?.choices?.[0]?.message?.content;
+      const res = await call!(payload);
+      const content = res?.data?.content;
       if (typeof content === "string" && content.length > 0) return content;
-      throw new Error("Groq returned an empty response.");
-    } catch (e) {
+      throw new Error("The AI returned an empty answer.");
+    } catch (e: any) {
       lastErr = e;
-      if (attempt >= maxAttempts) break;
-      // Exponential backoff: 400ms, 800ms
-      await new Promise(r => setTimeout(r, 400 * attempt));
+      // Not signed in or over the limit: retrying will not help.
+      if (/unauthenticated|resource-exhausted|invalid-argument/.test(String(e?.code || ""))) break;
+      if (attempt < maxAttempts) await new Promise(r => setTimeout(r, 600 * attempt));
     }
   }
-  throw lastErr instanceof Error ? lastErr : new Error("Groq request failed.");
+  const msg = (lastErr as any)?.message;
+  throw new Error(msg || "The AI could not answer right now. Please try again.");
 }
 
 // ─── Quiz generation ────────────────────────────────────────────────────────
