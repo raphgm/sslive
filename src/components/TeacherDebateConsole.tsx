@@ -167,291 +167,171 @@ export default function TeacherDebateConsole({
     return b.timestamp > a.timestamp ? 1 : -1;
   });
 
+  const initials = (n: string) => (n || "?").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+  const argCount = (name: string) => argumentsList.filter(a => a.author === name).length;
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" id="teacher-debate-console-root">
-      
-      {/* LEFT COLUMN: ACTIVE STATUS, STANCE STATS & AI CATALYST (5 cols) */}
-      <div className="lg:col-span-5 space-y-6">
-        
-        {/* Debate Prompt Panel */}
-        <div className="bg-slate-900 text-white p-6 rounded-2xl border border-slate-800 space-y-4 shadow-md relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-rose-500/10 rounded-full filter blur-xl" />
-          <div className="flex items-center gap-2">
-            <span className="py-0.5 px-2 bg-rose-550/20 border border-rose-500/30 rounded text-[9px] font-mono tracking-widest text-rose-300 font-bold uppercase">
-              Main Dialectic
-            </span>
-            <span className="text-[10px] text-slate-400 font-mono flex items-center gap-1">
-              <Users size={12} /> {participants.length} Active Minds
-            </span>
+    <div id="teacher-debate-console-root" className="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-[0_20px_60px_rgba(15,23,42,0.08)]">
+      {/* Console header */}
+      <div className="flex flex-col sm:flex-row items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50 gap-3">
+        <div className="flex items-center gap-4">
+          <div className="flex gap-1.5">
+            <div className="w-2.5 h-2.5 rounded-full bg-red-400" />
+            <div className="w-2.5 h-2.5 rounded-full bg-yellow-400" />
+            <div className="w-2.5 h-2.5 rounded-full bg-green-400" />
           </div>
-
-          <div className="space-y-1.5">
-            <h4 className="text-xs font-mono font-bold text-slate-400">PROPONENT QUESTION</h4>
-            <p className="text-sm font-display font-semibold leading-normal text-slate-100">
-              {debateConfig.prompt}
-            </p>
-          </div>
-
-          {/* Real-time Meter bar */}
-          <div className="space-y-3 pt-2">
-            <div className="flex justify-between items-center text-[10px] font-mono font-black tracking-wider text-slate-350">
-              <span className="text-[#fbbc05]">THESIS (A): {pctA}%</span>
-              <span className="text-[#016a40]">ANTITHESIS (B): {pctB}%</span>
-            </div>
-
-            <div className="w-full h-4 bg-slate-950 rounded-full flex overflow-hidden border border-slate-800">
-              <motion.div 
-                className="bg-[#fbbc05] h-full"
-                animate={{ width: `${pctA}%` }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
-              />
-              <motion.div 
-                className="bg-[#016a40] h-full"
-                animate={{ width: `${pctB}%` }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 pt-1 text-center">
-              <div className="p-2.5 bg-slate-950/40 rounded-xl border border-slate-800/60">
-                <span className="text-xs font-mono font-bold text-[#fbbc05]/95">{sideAVoters.length}</span>
-                <p className="text-[9px] text-slate-400 font-medium font-sans leading-tight mt-0.5">{debateConfig.sideA}</p>
-              </div>
-              <div className="p-2.5 bg-slate-950/40 rounded-xl border border-slate-800/60">
-                <span className="text-xs font-mono font-bold text-[#016a40]/95">{sideBVoters.length}</span>
-                <p className="text-[9px] text-slate-400 font-medium font-sans leading-tight mt-0.5">{debateConfig.sideB}</p>
-              </div>
-            </div>
-          </div>
+          <span className="text-slate-400 text-[10px] font-mono tracking-widest uppercase">SSLive Console · Live Debate</span>
         </div>
-
-        {/* AI Catalyst Launcher */}
-        <div className="bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white p-6 rounded-2xl border border-indigo-500/20 space-y-4 shadow-md relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full filter blur-2xl" />
-          
-          <div className="flex justify-between items-center">
-            <span className="text-[9px] font-mono tracking-widest text-indigo-300 font-bold uppercase py-0.5 px-2 bg-indigo-505/20 border border-indigo-400/20 rounded">
-              maieutic inject
-            </span>
-            <span className="text-[9px] font-mono text-slate-400">AI Powered</span>
-          </div>
-
-          <div className="space-y-1.5">
-            <h4 className="text-sm font-display font-semibold text-indigo-50">Disrupt & Stimulate thinking with AI Catalyst</h4>
-            <p className="text-[10px] text-slate-300 leading-relaxed font-sans">
-              Is class discussion reaching an consensus too fast? Inject an AI Catalyst! Our Athens-trained Socratic middleware analyzes ongoing student claims and introduces a sharp critical edge case to ignite fresh arguments.
-            </p>
-          </div>
-
-          <div className="pt-2">
-            <button 
-              onClick={handleTriggerAICatalyst}
-              disabled={isGeneratingCatalyst}
-              className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-55 text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2"
-            >
-              <Sparkles size={14} className={isGeneratingCatalyst ? "animate-spin" : "animate-pulse"} />
-              {isGeneratingCatalyst ? "Synthesizing dialectical challenge..." : "Inject AI Debate Catalyst"}
+        <div className="flex bg-slate-200/70 p-1 rounded-xl gap-1">
+          {(["latest", "popular"] as const).map(k => (
+            <button key={k} onClick={() => setSortBy(k)}
+              className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all cursor-pointer ${sortBy === k ? "bg-white text-slate-900 shadow-xs" : "text-slate-500 hover:text-slate-800"}`}>
+              {k === "latest" ? "Latest" : "Popular"}
             </button>
-            
-            {catalystError && (
-              <p className="text-[10px] font-mono text-rose-400 mt-2 bg-rose-950/20 border border-rose-900/30 p-2 rounded-lg text-center">
-                ⚠️ {catalystError}
-              </p>
-            )}
-          </div>
+          ))}
         </div>
+        <div className="flex items-center gap-2">
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
+          </span>
+          <span className="text-emerald-600 font-mono text-[11px] font-bold">LIVE: {participants.length} STUDENTS</span>
+        </div>
+      </div>
 
-        {/* Classroom stance list summary */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-3xs space-y-3.5 max-h-[300px] overflow-y-auto">
-          <h4 className="text-[10px] font-mono uppercase font-black tracking-wider text-slate-400 flex items-center gap-1.5">
-            <Activity size={12} className="text-rose-500" /> STANCE REGISTRY ({participants.length})
-          </h4>
-
-          {participants.length === 0 ? (
-            <p className="text-xs text-slate-400 font-sans italic py-1.5">Waiting for students to join or pick sides...</p>
-          ) : (
-            <div className="space-y-2">
-              {participants.map((p, idx) => {
+      <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[520px]">
+        {/* Left: participants */}
+        <div className="lg:col-span-3 border-b lg:border-b-0 lg:border-r border-slate-200 p-4 flex flex-col justify-between gap-4 bg-slate-50/50">
+          <div className="space-y-4">
+            <div className="flex justify-between items-center">
+              <h3 className="text-slate-500 font-mono text-[10px] tracking-wider uppercase font-bold">Active participants</h3>
+              <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
+            </div>
+            <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+              {participants.length === 0 ? (
+                <p className="text-xs text-slate-400 italic">Waiting for students to join…</p>
+              ) : participants.map((p, idx) => {
                 const stance = p.answers && p.answers[0];
+                const n = argCount(p.name);
                 return (
-                  <div key={p.id || idx} className="flex justify-between items-center text-xs py-1.5 px-2.5 bg-slate-50 border border-slate-150 rounded-xl">
-                    <span className="font-semibold text-slate-700">{p.name}</span>
-                    {stance === "A" ? (
-                      <span className="px-2 py-0.5 rounded-md bg-[#fbbc05]/10 border border-[#fbbc05]/20 text-yellow-800 font-mono text-[9px] font-black uppercase">
-                        THESIS
-                      </span>
-                    ) : stance === "B" ? (
-                      <span className="px-2 py-0.5 rounded-md bg-[#016a40]/10 border border-[#016a40]/20 text-[#016a40] font-mono text-[9px] font-black uppercase">
-                        ANTITHESIS
-                      </span>
-                    ) : (
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-400 font-mono text-[9px] uppercase font-bold">
-                        DECIDING
-                      </span>
-                    )}
+                  <div key={p.id || idx} className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-white">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className={`w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${stance === "A" ? "bg-amber-500" : stance === "B" ? "bg-emerald-600" : "bg-indigo-500"}`}>{initials(p.name)}</div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-slate-800 truncate">{p.name}</p>
+                        <p className="text-[10px] font-mono text-slate-500 flex items-center gap-1">
+                          <span className={`w-1.5 h-1.5 rounded-full ${stance ? "bg-emerald-500" : "bg-slate-300"}`} />
+                          {stance === "A" ? "Thesis" : stance === "B" ? "Antithesis" : "Deciding"}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-mono font-bold text-slate-500 shrink-0" title="Arguments posted">💬 {n}</span>
                   </div>
                 );
               })}
             </div>
-          )}
-        </div>
-
-      </div>
-
-      {/* RIGHT COLUMN: REAL-TIME CLAIMS FEED STREAM (7 cols) */}
-      <div className="lg:col-span-12 xl:col-span-7 col-span-1 border border-slate-200 bg-white p-6 rounded-2xl shadow-3xs space-y-5">
-        
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3.5 border-b border-slate-100 pb-4">
-          <div>
-            <h3 className="text-base font-display font-medium text-slate-900 flex items-center gap-2">
-              <Flame className="text-rose-500" size={16} /> Dilectical Arguments Stream
-            </h3>
-            <p className="text-[10px] text-slate-400 mt-0.5 font-medium">Real-time student textual claim submission ledger.</p>
           </div>
-
-          <div className="flex bg-slate-100 p-1 rounded-xl self-end sm:self-auto shrink-0">
-            <button
-              onClick={() => setSortBy("latest")}
-              className={`px-3 py-1 text-[10px] font-mono font-bold rounded-lg cursor-pointer ${
-                sortBy === "latest" ? "bg-white text-slate-850 shadow-3xs" : "text-slate-500 hover:text-slate-700"
-              }`}
-            >
-              Latest
+          <div className="space-y-2">
+            <button onClick={handleTriggerAICatalyst} disabled={isGeneratingCatalyst}
+              className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-2">
+              <Sparkles size={14} className={isGeneratingCatalyst ? "animate-spin" : ""} />
+              {isGeneratingCatalyst ? "Thinking of a challenge…" : "Inject AI catalyst"}
             </button>
-            <button
-              onClick={() => setSortBy("popular")}
-              className={`px-3 py-1 text-[10px] font-mono font-bold rounded-lg cursor-pointer ${
-                sortBy === "popular" ? "bg-white text-slate-850 shadow-3xs" : "text-slate-500 hover:text-slate-705"
-              }`}
-            >
-              Popular
-            </button>
+            {catalystError && <p className="text-[10px] font-mono text-rose-600 bg-rose-50 border border-rose-100 p-2 rounded-lg text-center">{catalystError}</p>}
+            <p className="text-[10px] text-slate-400 leading-snug text-center">Posts a tough question to the stream when the class agrees too fast.</p>
           </div>
         </div>
 
-        {/* LIST OF POSTED CLAIMS */}
-        <div className="space-y-4 max-h-[620px] overflow-y-auto pr-2">
-          <AnimatePresence initial={false}>
-            {sortedArgs.length === 0 ? (
-              <div className="py-12 text-center text-slate-400 space-y-2">
-                <Clock className="mx-auto text-slate-300 animate-pulse" size={28} />
-                <p className="text-xs font-sans italic">Quiet in the agora right now. No arguments posted yet!</p>
-                <p className="text-[10px] max-w-sm mx-auto">Instruct students to join via code and complete stance arguments from their mobile terminals.</p>
+        {/* Main: prompt, meter, stream */}
+        <div className="lg:col-span-9 p-6 sm:p-8 flex flex-col gap-6">
+          <div className="text-center space-y-4">
+            <span className="inline-block px-3 py-1 rounded-full bg-violet-100 text-violet-700 text-[10px] font-mono font-bold tracking-widest uppercase">Live debate</span>
+            <h2 className="text-xl sm:text-2xl font-display font-medium text-slate-900 leading-snug max-w-2xl mx-auto">"{debateConfig.prompt}"</h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="p-4 rounded-xl border border-amber-200 bg-amber-50/60">
+              <div className="flex justify-between items-center mb-1">
+                <span className="text-[11px] font-mono font-bold text-amber-700 uppercase">A. {debateConfig.sideA}</span>
+                <span className="text-sm font-mono font-black text-amber-700">{pctA}%</span>
               </div>
-            ) : (
-              sortedArgs.map((arg) => {
+              <p className="text-[10px] font-mono text-amber-700/70">{sideAVoters.length} students</p>
+            </div>
+            <div className="p-4 rounded-xl border border-emerald-200 bg-emerald-50/60">
+              <div className="flex justify-between items-center mb-1">
+                <span className="text-[11px] font-mono font-bold text-emerald-700 uppercase">B. {debateConfig.sideB}</span>
+                <span className="text-sm font-mono font-black text-emerald-700">{pctB}%</span>
+              </div>
+              <p className="text-[10px] font-mono text-emerald-700/70">{sideBVoters.length} students</p>
+            </div>
+          </div>
+          <div className="w-full h-3 bg-slate-100 rounded-full flex overflow-hidden -mt-2">
+            <motion.div className="bg-amber-400 h-full" animate={{ width: `${pctA}%` }} transition={{ duration: 0.5 }} />
+            <motion.div className="bg-emerald-500 h-full" animate={{ width: `${pctB}%` }} transition={{ duration: 0.5 }} />
+          </div>
+
+          <div className="flex items-center gap-2 border-t border-slate-100 pt-4">
+            <Flame className="text-rose-500" size={15} />
+            <h3 className="text-sm font-bold text-slate-800">Arguments</h3>
+            <span className="text-[10px] font-mono text-slate-400">({argumentsList.length})</span>
+          </div>
+
+          <div className="space-y-3 max-h-[460px] overflow-y-auto pr-1">
+            <AnimatePresence initial={false}>
+              {sortedArgs.length === 0 ? (
+                <div className="py-10 text-center text-slate-400 space-y-2">
+                  <Clock className="mx-auto text-slate-300 animate-pulse" size={26} />
+                  <p className="text-xs italic">No arguments yet. Students pick a side and post from their phones.</p>
+                </div>
+              ) : sortedArgs.map((arg) => {
                 const isCatalyst = arg.tags && arg.tags.includes("#Catalyst");
-                const stanceColor = arg.authorTeam === "A" ? "#fbbc05" : arg.authorTeam === "B" ? "#016a40" : "#64748b";
-
                 return (
-                  <motion.div
-                    key={arg.id}
-                    layoutId={`arg-card-${arg.id}`}
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ type: "spring", stiffness: 200, damping: 20 }}
-                    className={`p-4 rounded-xl border relative transition-all ${
-                      isCatalyst
-                        ? "bg-indigo-50/50 border-indigo-200/60 shadow-3xs"
-                        : arg.challenged
-                        ? "bg-rose-50/40 border-rose-200/80 shadow-3xs"
-                        : "bg-white border-slate-200"
-                    }`}
-                  >
-                    
-                    {/* Highlighted Banner for special cards */}
-                    {isCatalyst && (
-                      <span className="absolute top-3 right-3 text-[8.5px] font-mono text-indigo-700 font-extrabold px-1.5 py-0.5 bg-indigo-100 rounded border border-indigo-200 uppercase tracking-wider flex items-center gap-1.5">
-                        <Sparkles size={10} className="animate-spin" /> AI Catalyst Highlighted
-                      </span>
-                    )}
-
+                  <motion.div key={arg.id} layoutId={`arg-card-${arg.id}`}
+                    initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
+                    className={`p-4 rounded-xl border ${isCatalyst ? "bg-indigo-50 border-indigo-200" : arg.challenged ? "bg-rose-50 border-rose-200" : "bg-white border-slate-200"}`}>
                     <div className="flex gap-3">
-                      {/* Avatar */}
-                      <div className="w-9 h-9 rounded-full bg-slate-100 border border-slate-205 flex items-center justify-center font-bold text-slate-600 font-mono text-sm uppercase shrink-0 overflow-hidden select-none">
-                        {arg.avatar ? (
-                          <img src={arg.avatar} alt="avatar" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-                        ) : (
-                          arg.author.substring(0, 2)
-                        )}
+                      <div className={`w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${isCatalyst ? "bg-indigo-600" : arg.authorTeam === "A" ? "bg-amber-500" : arg.authorTeam === "B" ? "bg-emerald-600" : "bg-slate-400"}`}>
+                        {isCatalyst ? <Sparkles size={14} /> : initials(arg.author)}
                       </div>
-
-                      {/* Content column */}
-                      <div className="space-y-1.5 flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-slate-800 font-sans truncate">{arg.author}</span>
-                          
-                          {/* Stance Tag */}
+                      <div className="flex-1 min-w-0 space-y-1.5">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs font-bold text-slate-800">{isCatalyst ? "AI catalyst" : arg.author}</span>
                           {!isCatalyst && arg.authorTeam && (
-                            <span 
-                              className="text-[8px] font-mono font-black uppercase px-1.5 py-0.5 rounded"
-                              style={{ 
-                                backgroundColor: arg.authorTeam === "A" ? "rgba(251,188,5,0.11)" : "rgba(1,106,64,0.11)",
-                                color: stanceColor,
-                                border: `1px solid ${arg.authorTeam === "A" ? "rgba(251,188,5,0.22)" : "rgba(1,106,64,0.22)"}`
-                              }}
-                            >
-                              {arg.authorTeam === "A" ? "THESIS" : "ANTITHESIS"}
+                            <span className={`text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded ${arg.authorTeam === "A" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"}`}>
+                              {arg.authorTeam === "A" ? debateConfig.sideA : debateConfig.sideB}
                             </span>
                           )}
                         </div>
-
-                        {/* Argument Text Box */}
-                        <div className="text-xs font-medium text-slate-705 leading-relaxed break-words pr-2">
-                          {arg.content}
-                        </div>
-
-                        {/* Actions line */}
-                        <div className="pt-2 flex flex-wrap items-center gap-3.5 text-[10px] font-mono text-slate-400 font-semibold select-none">
-                          <span className="flex items-center gap-1">
-                            <ThumbsUp size={11} className="text-indigo-500" /> {arg.likes} likes
-                          </span>
-
-                          {/* Quick Socratic tag badges */}
-                          {arg.tags && arg.tags.map(t => (
-                            <span key={t} className="text-[9px] text-indigo-500 uppercase font-black">{t}</span>
-                          ))}
-
+                        <p className="text-sm text-slate-700 leading-relaxed break-words">{arg.content}</p>
+                        <div className="pt-1 flex items-center gap-3 text-[10px] font-mono text-slate-400 font-semibold">
+                          <span className="flex items-center gap-1"><ThumbsUp size={11} className="text-indigo-500" /> {arg.likes}</span>
                           <div className="ml-auto flex items-center gap-2">
-                            {/* Toggle Socratic Challenge trigger */}
                             {!isCatalyst && (
-                              <button
-                                onClick={() => handleToggleChallenge(arg.id, arg.challenged)}
-                                className={`px-2 py-1 rounded text-[9px] border transition-all cursor-pointer flex items-center gap-1 ${
-                                  arg.challenged
-                                    ? "bg-rose-600 border-rose-600 hover:bg-rose-700 text-white font-extrabold shadow-3xs"
-                                    : "bg-slate-50 hover:bg-rose-50 hover:border-rose-300 text-slate-500 hover:text-rose-600"
-                                }`}
-                              >
-                                <ShieldAlert size={10} />
-                                {arg.challenged ? "Socratic Challenge ACTIVE" : "Socratic Challenge"}
+                              <button onClick={() => handleToggleChallenge(arg.id, arg.challenged)}
+                                className={`px-2 py-1 rounded text-[10px] border cursor-pointer flex items-center gap-1 ${arg.challenged ? "bg-rose-600 border-rose-600 text-white" : "bg-slate-50 border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-300"}`}>
+                                <ShieldAlert size={10} /> {arg.challenged ? "Challenged" : "Challenge"}
                               </button>
                             )}
-
-                            {/* Moderator Delete */}
-                            <button
-                              onClick={() => handleDeleteArgument(arg.id)}
-                              className="p-1.5 hover:bg-rose-50 text-slate-400 hover:text-rose-600 rounded-lg cursor-pointer transition-colors border border-transparent hover:border-rose-100"
-                              title="Delete claim"
-                            >
-                              <Trash2 size={13} className="shrink-0" />
+                            <button onClick={() => handleDeleteArgument(arg.id)} title="Delete"
+                              className="p-1.5 hover:bg-rose-50 text-slate-400 hover:text-rose-600 rounded-lg cursor-pointer">
+                              <Trash2 size={13} />
                             </button>
                           </div>
                         </div>
-
                       </div>
                     </div>
-
                   </motion.div>
                 );
-              })
-            )}
-          </AnimatePresence>
+              })}
+            </AnimatePresence>
+          </div>
+
+          <div className="mt-auto flex justify-between items-center border-t border-slate-100 pt-3 text-[10px] font-mono text-slate-400 uppercase">
+            <span>Status: debate live</span>
+            <button onClick={onEndActivity} className="text-rose-500 hover:text-rose-700 font-bold cursor-pointer">End debate</button>
+          </div>
         </div>
-
       </div>
-
     </div>
   );
 }
