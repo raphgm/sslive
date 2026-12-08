@@ -97,16 +97,6 @@ export default function App() {
   const [generatingError, setGeneratingError] = useState<string>("");
   const [generatingMeta, setGeneratingMeta] = useState<{ topic: string; course?: string } | null>(null);
   
-  // Dynamic live forums count simulation
-  const [liveForumsCount, setLiveForumsCount] = useState(1420);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      // Trend slowly upward to simulate real-time activity
-      setLiveForumsCount(prev => prev + (Math.random() > 0.4 ? 1 : 0));
-    }, 6000);
-    return () => clearInterval(interval);
-  }, []);
 
   // Content Modals States
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
@@ -750,7 +740,7 @@ export default function App() {
           </div>
           <div className="flex items-center gap-4">
             <span className="text-xs font-bold uppercase tracking-widest text-on-surface-variant hidden sm:block">
-              {Intl.NumberFormat('en-US').format(liveForumsCount)} FORUMS LIVE TODAY
+              No app to install · join from any phone
             </span>
             <button 
               onClick={() => setPortalMode("login")}
@@ -782,7 +772,7 @@ export default function App() {
               </span>
               <span className="text-[10px] font-bold text-slate-700 tracking-widest uppercase flex items-center gap-1.5 font-mono">
                 <Sparkles size={11} className="text-secondary shrink-0" />
-                Re-Imagining Audience Synergy
+                Live quizzes, polls and debates
               </span>
             </div>
             
@@ -797,7 +787,7 @@ export default function App() {
               </motion.span>
             </h1>
             <p className="max-w-2xl mx-auto text-sm sm:text-base md:text-[17px] text-slate-500 mb-10 leading-relaxed font-normal">
-              SSlive fuses conversational dialectical reasoning and AI-powered diagnostic quiz rails to turn dry meetings into responsive arenas of live debate, interactive review, and active learning.
+              Run a live quiz, poll or debate in any class or meeting. People join from their phone with a room code, answer in real time, and you see straight away who has understood and who needs help.
             </p>
 
             {/* Wave 7 — skill.sch course quiz invite banner */}
@@ -855,7 +845,7 @@ export default function App() {
                   <span className="text-secondary/40 font-mono text-sm font-bold pointer-events-none select-none">#</span>
                   <input 
                     type="text"
-                    placeholder="Enter Room Code (e.g. CLASS101)"
+                    placeholder="e.g. CLASS101"
                     value={landingRoomInput}
                     onChange={(e) => setLandingRoomInput(e.target.value.toUpperCase())}
                     className="w-full pl-1.5 pr-4 py-3 bg-transparent border-none text-slate-800 placeholder-slate-400 focus:outline-hidden text-sm uppercase tracking-wider font-mono font-bold"
@@ -866,7 +856,7 @@ export default function App() {
                   disabled={!landingRoomInput.trim()}
                   className="bg-secondary hover:bg-indigo-700 disabled:bg-slate-100 disabled:text-slate-400 text-white px-7 py-3 rounded-xl font-bold text-xs tracking-wider uppercase transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed shrink-0 hover:shadow-sm active:scale-98"
                 >
-                  Join Stage
+                  Join
                   <ArrowRight size={13} strokeWidth={2.5} />
                 </button>
               </form>
@@ -890,16 +880,12 @@ export default function App() {
 
               <div className="mt-6 flex flex-wrap justify-center gap-5">
                 <span className="flex items-center gap-1.5 text-xs text-slate-500 font-medium bg-white/60 backdrop-blur-sm px-3.5 pl-1.5 py-1.5 rounded-full border border-slate-250/30 shadow-sm">
-                  <div className="flex -space-x-1.5 mr-1">
-                    <img src="https://i.pravatar.cc/100?img=1" alt="User" className="w-5 h-5 rounded-full border-2 border-white relative z-30" />
-                    <img src="https://i.pravatar.cc/100?img=2" alt="User" className="w-5 h-5 rounded-full border-2 border-white relative z-20" />
-                    <img src="https://i.pravatar.cc/100?img=3" alt="User" className="w-5 h-5 rounded-full border-2 border-white relative z-10" />
-                  </div>
-                  <strong className="text-slate-900 font-semibold">45k+</strong> Daily Sessions
+                  <span className="ml-1.5">⚡</span>
+                  <strong className="text-slate-900 font-semibold">Free</strong> to start
                 </span>
                 <span className="flex items-center gap-1.5 text-xs text-slate-500 font-medium bg-white/60 backdrop-blur-sm px-3.5 py-1.5 rounded-full border border-slate-250/30 shadow-sm transition-all hover:border-emerald-200">
                   <BookOpen size={13} className="text-emerald-500" />
-                  <strong className="text-slate-900 font-semibold">Academic Standard</strong>
+                  <strong className="text-slate-900 font-semibold">AI quiz builder</strong>
                 </span>
               </div>
             </div>
@@ -968,7 +954,7 @@ export default function App() {
                       <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
                     </span>
                     <span className="text-green-400 font-mono text-[11px] font-bold">
-                      LIVE: {simPollVotes.total + 110} STUDENTS
+                      DEMO: {simPollVotes.total} VOTES
                     </span>
                   </div>
                 </div>
@@ -1620,21 +1606,40 @@ export default function App() {
             className="flex flex-nowrap whitespace-nowrap items-center gap-12 font-mono text-xs uppercase tracking-wider text-slate-400 font-bold"
           >
             {[...Array(2)].fill([
-              "🚀 45,000+ Daily Space Races",
+              "🎯 Live quizzes",
               "<span class='text-slate-600'>|</span>",
-              "🧠 1.2M Questions Answered",
+              "📊 Polls with instant results",
               "<span class='text-slate-600'>|</span>",
-              "LIVE NOW: Harvard Business Model Debate",
+              "💬 Structured debates",
               "<span class='text-slate-600'>|</span>",
-              "⚡️ 220ms Sync Speed",
+              "🚀 Space Race team game",
               "<span class='text-slate-600'>|</span>",
-              "🏆 Teacher of the Year Toolkit",
+              "🧠 Practise wrong answers later",
               "<span class='text-slate-600'>|</span>"
             ]).flat().map((item, i) => (
               <span key={i} dangerouslySetInnerHTML={{ __html: item }} />
             ))}
           </motion.div>
         </div>
+
+        {/* How it works: three steps, plain English */}
+        <section className="max-w-6xl mx-auto px-6 sm:px-12 pt-16 pb-4">
+          <p className="text-center text-[11px] font-mono font-bold uppercase tracking-widest text-secondary">How it works</p>
+          <h2 className="mt-2 text-center font-display font-black text-3xl sm:text-4xl text-slate-900 tracking-tight">Three steps, no installs</h2>
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
+            {[
+              { n: "1", t: "Create", d: "Write your questions, import them from a document, or type a topic and let the AI draft a quiz you can edit.", c: "from-indigo-500 to-violet-500" },
+              { n: "2", t: "Share the code", d: "Put the room code on screen. Everyone joins from their phone or laptop at this page: no account and no app.", c: "from-emerald-500 to-teal-500" },
+              { n: "3", t: "See who understood", d: "Answers appear live as people vote. Afterwards, the report shows each question and each person, and learners can practise what they got wrong.", c: "from-amber-500 to-orange-500" },
+            ].map(x => (
+              <div key={x.n} className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
+                <div className={`flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br ${x.c} font-display text-lg font-black text-white`}>{x.n}</div>
+                <h3 className="mt-5 font-display text-xl font-bold text-slate-900">{x.t}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-500">{x.d}</p>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* SSlive PRO Feature Cards Section */}
         <section className="max-w-7xl mx-auto px-6 sm:px-12 py-20 border-t border-slate-100 bg-white">
@@ -2049,13 +2054,13 @@ export default function App() {
                   <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center mb-6 backdrop-blur-sm border border-white/10">
                     <span className="material-symbols-outlined text-2xl text-indigo-300">school</span>
                   </div>
-                  <h4 className="font-display font-semibold text-xl text-white mb-3 tracking-tight">Academic Partnerships</h4>
+                  <h4 className="font-display font-semibold text-xl text-white mb-3 tracking-tight">Built for classrooms</h4>
                   <p className="text-slate-400 text-[13px] sm:text-sm leading-relaxed max-w-xs font-sans">
-                    Redefined collaborative feedback modules trusted globally by academic educators.
+                    Made by SKILL.SCH trainers for live classes, workshops and bootcamps, and used in our own courses.
                   </p>
                   <div className="mt-8 flex items-center gap-2 text-[10px] tracking-widest font-bold text-slate-500 font-mono uppercase">
                     <span className="h-px w-8 bg-slate-700" />
-                    Trusted Academia
+                    From SKILL.SCH
                   </div>
                 </div>
               </div>
@@ -2221,10 +2226,10 @@ export default function App() {
         <section className="max-w-7xl mx-auto px-6 sm:px-12 py-20 text-center relative overflow-hidden border-t border-slate-100">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-indigo-50/20 rounded-full blur-[130px] pointer-events-none" />
           <h2 className="font-display font-black text-3xl sm:text-4xl mb-4 text-slate-900 leading-tight">
-            Ready to elevate your meeting?
+            Ready to run your first session?
           </h2>
           <p className="text-slate-500 text-sm sm:text-base mb-10 max-w-lg mx-auto leading-relaxed">
-            Redefine digital lecture spaces with advanced gamified debates, quiz projection boards, and auto-diagnosis reports.
+            Build a quiz in minutes, or let the AI draft one from a topic. Share the room code, and your report is ready the moment the session ends.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center relative z-10 font-sans">
             <button 
